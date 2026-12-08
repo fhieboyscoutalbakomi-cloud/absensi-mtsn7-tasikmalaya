@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Presensi & Laporan Kerja Harian — MTsN 7 Tasikmalaya</title>
+  <title>Presensi Bulanan Kehadiran & Pulang — MTsN 7 Tasikmalaya</title>
   <style>
     :root {
       --bg: #eef3f1;
@@ -61,13 +61,19 @@
     .brand h1 { font-size: 1.18rem; font-weight: 700; margin-top: 2px; }
     .brand p { font-size: 0.82rem; opacity: 0.92; }
 
-    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
 
     .badge {
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
+      display: inline-block;
     }
     .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
     .badge.warn { background: var(--warn-bg); color: var(--warn-text); }
@@ -113,7 +119,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .profile-strip {
+    .clock-box {
       background: #f4f8f6;
       border: 1px solid #cce0d6;
       border-left: 4px solid var(--primary);
@@ -123,44 +129,27 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 0.85rem;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 20px;
-    }
-
-    .clock-box {
-      background: #f4f8f6;
-      border: 1px solid #cce0d6;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    .clock-date { font-size: 0.79rem; color: var(--muted); }
+    .clock-time { font-size: 1.28rem; font-weight: 800; color: var(--primary-dark); }
+    .clock-date { font-size: 0.8rem; color: var(--muted); }
 
     .today-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 12px;
+      margin-bottom: 14px;
     }
     .today-box {
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 11px 13px;
       background: #fafafa;
     }
     .today-box .lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .today-box .val { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
-    .today-box .sub { font-size: 0.75rem; color: var(--muted); }
+    .today-box .val { font-size: 1.08rem; font-weight: 800; margin-top: 2px; }
+    .today-box .sub { font-size: 0.76rem; color: var(--muted); }
 
     .form-grid {
       display: grid;
@@ -170,7 +159,7 @@
 
     .form-group { margin-bottom: 12px; }
     label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
-    select, input[type="text"], input[type="email"], input[type="url"], input[type="date"], textarea {
+    select, input[type="text"], input[type="date"], input[type="month"] {
       width: 100%;
       padding: 9px 11px;
       border: 1px solid var(--border);
@@ -179,9 +168,8 @@
       font-family: inherit;
       background: #fff;
     }
-    textarea { min-height: 82px; resize: vertical; }
 
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
 
     .alert {
       margin-top: 12px;
@@ -209,7 +197,6 @@
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    td.wrap-col { white-space: normal; min-width: 220px; }
     th { background: #f4f8f6; color: var(--primary-dark); font-weight: 700; }
 
     .print-header { display: none; }
@@ -235,17 +222,17 @@
       padding: 22px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
     }
-    .modal h3 { margin-bottom: 10px; }
+    .modal h3 { margin-bottom: 10px; color: var(--primary-dark); }
     .modal p { font-size: 0.84rem; color: var(--muted); margin-bottom: 14px; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 
     @media print {
       @page { size: A4 landscape; margin: 12mm; }
       body { background: #fff !important; color: #000 !important; padding-bottom: 0 !important; font-size: 10pt; }
-      header, .card.input-card, .toolbar, .modal-backdrop { display: none !important; }
+      header, .input-card, .toolbar, .modal-backdrop { display: none !important; }
       .container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; display: block !important; }
       .card { border: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
-      .print-section-hidden { display: none !important; }
+
       .print-header {
         display: block !important;
         text-align: center;
@@ -256,6 +243,7 @@
       .print-header .instansi { font-size: 11pt; font-weight: 700; text-transform: uppercase; }
       .print-header .madrasah { font-size: 13pt; font-weight: 800; margin: 2px 0; }
       .print-header .alamat { font-size: 9pt; color: #222; }
+
       .print-filter-meta {
         display: block !important;
         font-size: 9.5pt;
@@ -264,11 +252,25 @@
         border: 1px solid #444;
         background: #f8fafc !important;
       }
-      .card h2 { border-bottom: 1px solid #000; margin-bottom: 8px; padding-bottom: 4px; font-size: 11.5pt; color: #000 !important; }
+
+      .card h2 {
+        border-bottom: 1px solid #000;
+        margin-bottom: 8px;
+        padding-bottom: 4px;
+        font-size: 11.5pt;
+        color: #000 !important;
+      }
+
       .table-wrap { overflow: visible !important; }
       table { width: 100% !important; border-collapse: collapse !important; font-size: 9pt !important; }
       th, td { border: 1px solid #333 !important; padding: 6px 8px !important; white-space: normal !important; }
-      th { background: #eef2f6 !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      th {
+        background: #eef2f6 !important;
+        color: #000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
       .print-signature-block {
         display: flex !important;
         justify-content: space-between;
@@ -290,59 +292,36 @@
     <div class="header-inner">
       <div class="brand">
         <div class="tag">Kementerian Agama RI • MTsN 7 Tasikmalaya</div>
-        <h1>Presensi Kehadiran & Pulang + Laporan Kerja Harian</h1>
-        <p>5 Hari Kerja (Sen–Jum) • Datang maks. 07:00 WIB • Pulang 15:30 WIB (Jumat 16:00 WIB) • Laporan via Email</p>
+        <h1>Presensi Bulanan Kehadiran & Pulang Tenaga Kontrak</h1>
+        <p>5 Hari Kerja (Sen–Jum) • Datang maks. 07:00 WIB • Pulang 15:30 WIB (Jumat 16:00 WIB) • Backup & Restore JSON</p>
       </div>
       <div class="header-actions">
-        <span id="connBadge" class="badge warn">Mode Lokal</span>
-        <button id="btnSync" class="btn-light" type="button">Muat Ulang</button>
-        <button id="btnOpenSettings" class="btn-light" type="button">Pengaturan URL</button>
+        <button id="btnBackupJson" class="btn-light" type="button">Backup Unduh JSON</button>
+        <button id="btnOpenImportJson" class="btn-light" type="button">Import Restore JSON</button>
+        <input id="importJsonFileInput" type="file" accept=".json,application/json" style="display:none;" />
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Baris Pilihan Pegawai Aktif -->
+    <!-- Form Presensi Datang & Pulang -->
     <section class="card input-card">
-      <div class="profile-strip" style="margin-bottom:0;">
-        <div style="flex:1; min-width:240px;">
-          <label for="pegawaiSelect">Pilih Tenaga Kontrak MTsN 7 Tasikmalaya</label>
+      <h2>Form Presensi Kehadiran & Pulang</h2>
+
+      <div class="clock-box">
+        <div>
+          <div id="liveDateStr" class="clock-date">-</div>
+          <div id="liveClockStr" class="clock-time">00:00:00 WIB</div>
+          <div id="scheduleInfo" class="clock-date">Datang maks. 07:00 WIB • Pulang 15:30 WIB</div>
+        </div>
+        <span id="dayBadge" class="badge ok">Hari Kerja</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="pegawaiSelect">Nama Tenaga Kontrak — <span id="activePegawaiLabel">-</span></label>
           <select id="pegawaiSelect"></select>
         </div>
-        <div style="text-align:right;">
-          <div id="liveDateStr" style="font-size:0.8rem; color:var(--muted);">-</div>
-          <strong id="liveClockStr" style="font-size:1.15rem; color:var(--primary-dark);">00:00:00 WIB</strong><br />
-          <span id="targetEmailSummary" style="font-size:0.78rem; color:var(--muted);">Email tujuan belum diisi</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Presensi Datang & Pulang + Laporan Kerja Harian Email -->
-    <div class="grid-2 input-card">
-      <section class="card input-card">
-        <h2>Presensi Kehadiran (Datang) & Pulang</h2>
-
-        <div class="clock-box">
-          <div>
-            <div class="clock-date">Status Hari Ini — <strong id="activePegawaiNamePresensi">-</strong></div>
-            <div id="scheduleInfo" class="clock-date">Datang maks. 07:00 WIB • Pulang 15:30 WIB</div>
-          </div>
-          <div id="dayBadge" class="badge ok">Hari Kerja</div>
-        </div>
-
-        <div class="today-grid">
-          <div class="today-box">
-            <div class="lbl">Jam Datang Hari Ini</div>
-            <div id="todayDatangVal" class="val">-</div>
-            <div id="todayDatangSub" class="sub">Belum tercatat</div>
-          </div>
-          <div class="today-box">
-            <div class="lbl">Jam Pulang Hari Ini</div>
-            <div id="todayPulangVal" class="val">-</div>
-            <div id="todayPulangSub" class="sub">Batas: 15:30 WIB</div>
-          </div>
-        </div>
-
         <div class="form-group">
           <label for="statusPresensi">Jenis / Status Kehadiran</label>
           <select id="statusPresensi">
@@ -352,69 +331,50 @@
             <option value="Sakit">Sakit</option>
           </select>
         </div>
-
         <div class="form-group">
-          <label for="ketPresensi">Keterangan Presensi (opsional)</label>
-          <input id="ketPresensi" type="text" placeholder="Contoh: Piket / kegiatan madrasah" />
+          <label for="ketPresensi">Keterangan (opsional)</label>
+          <input id="ketPresensi" type="text" placeholder="Contoh: Piket / tugas madrasah" />
         </div>
+      </div>
 
-        <div class="btn-row">
-          <button id="btnPresensiDatang" class="btn-primary" type="button">Presensi Datang</button>
-          <button id="btnPresensiPulang" class="btn-pulang" type="button">Presensi Pulang</button>
+      <div class="today-grid">
+        <div class="today-box">
+          <div class="lbl">Presensi Datang Hari Ini</div>
+          <div id="todayDatangVal" class="val">-</div>
+          <div id="todayDatangSub" class="sub">Belum tercatat</div>
         </div>
+        <div class="today-box">
+          <div class="lbl">Presensi Pulang Hari Ini</div>
+          <div id="todayPulangVal" class="val">-</div>
+          <div id="todayPulangSub" class="sub">Batas: 15:30 WIB</div>
+        </div>
+      </div>
 
-        <div id="presensiAlert" class="alert"></div>
-      </section>
+      <div class="btn-row">
+        <button id="btnPresensiDatang" class="btn-primary" type="button">Presensi Datang</button>
+        <button id="btnPresensiPulang" class="btn-pulang" type="button">Presensi Pulang</button>
+      </div>
 
-      <section class="card input-card">
-        <h2>Laporan Kerja Harian Berbasis Email</h2>
-        <form id="laporanForm">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="emailTujuanInput">Email Tujuan (Kepala TU / Pimpinan)</label>
-              <input id="emailTujuanInput" type="email" placeholder="contoh: tu.mtsn7tasikmalaya@kemenag.go.id" required />
-            </div>
-            <div class="form-group">
-              <label for="emailCcInput">Email CC / Tembusan (opsional)</label>
-              <input id="emailCcInput" type="email" placeholder="contoh: pegawai@gmail.com" />
-            </div>
-          </div>
+      <div id="presensiAlert" class="alert"></div>
+    </section>
 
-          <div class="form-group">
-            <label for="uraianKerja">Uraian Kerja Harian</label>
-            <textarea id="uraianKerja" placeholder="Tuliskan uraian kerja harian yang dilaksanakan hari ini..." required></textarea>
-          </div>
-
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="outputKerja">Output / Hasil Kerja</label>
-              <input id="outputKerja" type="text" placeholder="Contoh: Rekap / administrasi / sarpras selesai" />
-            </div>
-            <div class="form-group">
-              <label for="kendalaKerja">Kendala / Catatan (opsional)</label>
-              <input id="kendalaKerja" type="text" placeholder="Tuliskan jika ada kendala" />
-            </div>
-          </div>
-
-          <button class="btn-primary" type="submit">Kirim Laporan via Email & Simpan</button>
-        </form>
-        <div id="laporanAlert" class="alert"></div>
-      </section>
-    </div>
-
-    <!-- Riwayat & Cetak Presensi Kehadiran dan Pulang -->
+    <!-- Rekap & Cetak Presensi Bulanan -->
     <section id="presensiCard" class="card">
       <div class="print-header">
         <div class="instansi">Kementerian Agama Republik Indonesia • Kantor Kementerian Agama Kab. Tasikmalaya</div>
-        <div class="madrasah">ARSIP REKAP PRESENSI KEHADIRAN & PULANG TENAGA KONTRAK — MTsN 7 TASIKMALAYA</div>
+        <div class="madrasah">ARSIP REKAP PRESENSI BULANAN KEHADIRAN & PULANG TENAGA KONTRAK — MTsN 7 TASIKMALAYA</div>
         <div class="alamat">Kabupaten Tasikmalaya, Jawa Barat • 5 Hari Kerja (Datang maks. 07:00 WIB, Pulang 15:30 WIB / Jumat 16:00 WIB)</div>
       </div>
 
-      <h2>Rekap Presensi Kehadiran & Pulang Tenaga Kontrak</h2>
+      <h2>Rekap Presensi Bulanan Kehadiran & Pulang</h2>
       <div id="printPresensiMeta" class="print-filter-meta"></div>
 
       <div class="toolbar">
         <div class="filters">
+          <div>
+            <label for="filterPresensiBulan">Filter Bulan</label>
+            <input id="filterPresensiBulan" type="month" />
+          </div>
           <div>
             <label for="filterPresensiPeg">Filter Tenaga Kontrak</label>
             <select id="filterPresensiPeg">
@@ -422,14 +382,14 @@
             </select>
           </div>
           <div>
-            <label for="filterPresensiTgl">Filter Tanggal</label>
+            <label for="filterPresensiTgl">Filter Tanggal Tertentu</label>
             <input id="filterPresensiTgl" type="date" />
           </div>
-          <button id="btnResetPresensi" class="btn-outline" type="button">Reset</button>
+          <button id="btnResetPresensi" class="btn-outline" type="button">Bulan Ini</button>
         </div>
         <div class="action-group">
-          <button id="btnPrintPresensi" class="btn-admin" type="button">Cetak Rekap Presensi</button>
-          <button id="btnExportPresensiCsv" class="btn-primary" type="button">Export Presensi CSV</button>
+          <button id="btnPrintPresensi" class="btn-admin" type="button">Cetak Rekap Bulanan</button>
+          <button id="btnExportPresensiCsv" class="btn-primary" type="button">Export CSV</button>
         </div>
       </div>
 
@@ -464,83 +424,23 @@
         </div>
       </div>
     </section>
-
-    <!-- Riwayat & Cetak Laporan Kerja Harian -->
-    <section id="laporanCard" class="card">
-      <div class="print-header">
-        <div class="instansi">Kementerian Agama Republik Indonesia • Kantor Kementerian Agama Kab. Tasikmalaya</div>
-        <div class="madrasah">ARSIP LAPORAN KERJA HARIAN TENAGA KONTRAK — MTsN 7 TASIKMALAYA</div>
-        <div class="alamat">Kabupaten Tasikmalaya, Jawa Barat • Dokumentasi Laporan Kerja Harian Berbasis Email</div>
-      </div>
-
-      <h2>Riwayat Laporan Kerja Harian Berbasis Email</h2>
-      <div id="printLaporanMeta" class="print-filter-meta"></div>
-
-      <div class="toolbar">
-        <div class="filters">
-          <div>
-            <label for="filterLaporanPeg">Filter Tenaga Kontrak</label>
-            <select id="filterLaporanPeg">
-              <option value="">Semua Tenaga Kontrak (6 Orang)</option>
-            </select>
-          </div>
-          <div>
-            <label for="filterLaporanTgl">Filter Tanggal</label>
-            <input id="filterLaporanTgl" type="date" />
-          </div>
-          <button id="btnResetLaporan" class="btn-outline" type="button">Reset</button>
-        </div>
-        <div class="action-group">
-          <button id="btnPrintLaporan" class="btn-admin" type="button">Cetak Rekap Laporan</button>
-          <button id="btnExportLaporanCsv" class="btn-primary" type="button">Export Laporan CSV</button>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Tanggal</th>
-              <th>Hari</th>
-              <th>Waktu</th>
-              <th>Nama</th>
-              <th>Email Tujuan</th>
-              <th>Uraian Kerja Harian</th>
-              <th>Output / Hasil</th>
-              <th>Kendala</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="laporanTableBody"></tbody>
-        </table>
-      </div>
-
-      <div class="print-signature-block">
-        <div class="sig-col">
-          <div class="sig-role-top">Mengetahui,<br />Kepala Tata Usaha MTsN 7 Tasikmalaya</div>
-          <div class="sig-space"></div>
-          <div class="sig-name">U Sofyan, S.Ag</div>
-        </div>
-        <div class="sig-col">
-          <div class="sig-role-top">Mengesahkan,<br />Kepala MTsN 7 Tasikmalaya</div>
-          <div class="sig-space"></div>
-          <div class="sig-name">Agus Nana Nuryana, M.M.Pd</div>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <div id="settingsModal" class="modal-backdrop">
+  <!-- Modal Pilihan Mode Restore JSON -->
+  <div id="restoreModal" class="modal-backdrop">
     <div class="modal">
-      <h3>Pengaturan Web App Google Apps Script</h3>
-      <p>Tempelkan Web App URL Google Apps Script (<code>/exec</code>) untuk menyimpan presensi datang/pulang dan mengirim laporan kerja harian ke email.</p>
+      <h3>Import / Restore Data Presensi (JSON)</h3>
+      <p id="restoreSummaryText">Berkas siap diproses.</p>
       <div class="form-group">
-        <label for="webAppUrlInput">Web App URL Google Apps Script (/exec)</label>
-        <input id="webAppUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        <label for="restoreModeSelect">Metode Pemulihan Data</label>
+        <select id="restoreModeSelect">
+          <option value="merge">Gabungkan dengan data yang ada (cegah duplikat)</option>
+          <option value="replace">Timpa seluruh data saat ini dengan isi JSON</option>
+        </select>
       </div>
       <div class="modal-footer">
-        <button id="btnCloseSettings" class="btn-outline" type="button">Batal</button>
-        <button id="btnSaveSettings" class="btn-primary" type="button">Simpan</button>
+        <button id="btnCancelRestore" class="btn-outline" type="button">Batal</button>
+        <button id="btnConfirmRestore" class="btn-primary" type="button">Terapkan Restore</button>
       </div>
     </div>
   </div>
@@ -555,26 +455,23 @@
       { ID: "TK-006", Nama: "Jaenudin" }
     ];
 
-    const KEY_URL = "mtsn7_presensi_laporan_url_v2";
-    const KEY_TO = "mtsn7_presensi_laporan_to_v2";
-    const KEY_CC = "mtsn7_presensi_laporan_cc_v2";
-    const KEY_PRESENSI = "mtsn7_presensi_laporan_prs_v2";
-    const KEY_LAPORAN = "mtsn7_presensi_laporan_lpr_v2";
+    const STORAGE_KEY = "mtsn7_presensi_bulanan_v1";
 
-    let state = {
-      webAppUrl: localStorage.getItem(KEY_URL) || "",
-      emailTujuan: localStorage.getItem(KEY_TO) || "",
-      emailCc: localStorage.getItem(KEY_CC) || "",
-      presensi: JSON.parse(localStorage.getItem(KEY_PRESENSI) || "[]"),
-      laporan: JSON.parse(localStorage.getItem(KEY_LAPORAN) || "[]")
-    };
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
 
-    function saveLocal() {
-      localStorage.setItem(KEY_URL, state.webAppUrl);
-      localStorage.setItem(KEY_TO, state.emailTujuan);
-      localStorage.setItem(KEY_CC, state.emailCc);
-      localStorage.setItem(KEY_PRESENSI, JSON.stringify(state.presensi));
-      localStorage.setItem(KEY_LAPORAN, JSON.stringify(state.laporan));
+    let records = loadRecords();
+    let pendingImportRows = [];
+
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     }
 
     function normalizeDateStr(val) {
@@ -591,6 +488,17 @@
     function todayISO() {
       const n = new Date();
       return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+    }
+
+    function currentMonthStr() {
+      return todayISO().slice(0, 7);
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return "Semua Bulan";
+      const [y, m] = ym.split("-").map(Number);
+      const d = new Date(y, m - 1, 1);
+      return d.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
     }
 
     function timeNow() {
@@ -615,12 +523,10 @@
 
     function populateSelects() {
       const mainSel = document.getElementById("pegawaiSelect");
-      const prsFilter = document.getElementById("filterPresensiPeg");
-      const lprFilter = document.getElementById("filterLaporanPeg");
+      const filterSel = document.getElementById("filterPresensiPeg");
 
       mainSel.innerHTML = "";
-      prsFilter.innerHTML = `<option value="">Semua Tenaga Kontrak (6 Orang)</option>`;
-      lprFilter.innerHTML = `<option value="">Semua Tenaga Kontrak (6 Orang)</option>`;
+      filterSel.innerHTML = `<option value="">Semua Tenaga Kontrak (6 Orang)</option>`;
 
       PEGAWAI_KONTRAK.forEach((p) => {
         const o1 = document.createElement("option");
@@ -631,12 +537,7 @@
         const o2 = document.createElement("option");
         o2.value = p.ID;
         o2.textContent = p.Nama;
-        prsFilter.appendChild(o2);
-
-        const o3 = document.createElement("option");
-        o3.value = p.ID;
-        o3.textContent = p.Nama;
-        lprFilter.appendChild(o3);
+        filterSel.appendChild(o2);
       });
     }
 
@@ -645,7 +546,7 @@
       const info = getDayInfo();
       const todayStr = todayISO();
 
-      document.getElementById("activePegawaiNamePresensi").textContent = peg.Nama;
+      document.getElementById("activePegawaiLabel").textContent = peg.Nama;
       document.getElementById("scheduleInfo").textContent = info.isWorkday
         ? `Datang maks. 07:00 WIB • Pulang ${info.batasPulang} WIB`
         : `Hari Libur (Sen–Jum) • Datang maks. 07:00 WIB`;
@@ -654,11 +555,11 @@
       dayBadge.textContent = info.isWorkday ? `Hari Kerja (${info.dayName})` : `Hari Libur (${info.dayName})`;
       dayBadge.className = `badge ${info.isWorkday ? "ok" : "warn"}`;
 
-      const rec = [...state.presensi]
+      const rec = [...records]
         .reverse()
         .find(
           (r) =>
-            normalizeDateStr(r["Tanggal"]) === todayStr &&
+            normalizeDateStr(r.Tanggal) === todayStr &&
             String(r["ID Pegawai"]).trim() === String(peg.ID).trim()
         );
 
@@ -674,7 +575,7 @@
         pulangSub.textContent = `Batas: ${info.batasPulang} WIB`;
       } else {
         datangVal.textContent = rec["Jam Datang"] || "-";
-        datangSub.textContent = rec["Status"] || "Tercatat";
+        datangSub.textContent = rec.Status || "Tercatat";
         const hasPulang = rec["Jam Pulang"] && rec["Jam Pulang"] !== "-";
         pulangVal.textContent = hasPulang ? rec["Jam Pulang"] : "-";
         pulangSub.textContent = hasPulang
@@ -691,42 +592,23 @@
       });
     }
 
-    function refreshEmailSummary() {
-      const toVal = document.getElementById("emailTujuanInput").value.trim();
-      document.getElementById("targetEmailSummary").textContent = toVal
-        ? `Tujuan email: ${toVal}`
-        : "Email tujuan belum diisi";
-    }
-
-    function showAlert(id, msg, type = "ok") {
-      const el = document.getElementById(id);
+    function showAlert(msg, type = "ok") {
+      const el = document.getElementById("presensiAlert");
       el.textContent = msg;
       el.className = `alert show ${type}`;
     }
 
-    function setBadge(connected) {
-      const badge = document.getElementById("connBadge");
-      badge.textContent = connected ? "Terhubung Sheets & Email" : "Mode Lokal";
-      badge.className = `badge ${connected ? "ok" : "warn"}`;
-    }
-
-    function getFilteredPresensi() {
+    function getFilteredRecords() {
+      const bulan = document.getElementById("filterPresensiBulan").value;
       const pegId = document.getElementById("filterPresensiPeg").value;
       const tgl = document.getElementById("filterPresensiTgl").value;
-      return state.presensi.filter((r) => {
-        const matchPeg = !pegId || String(r["ID Pegawai"]).trim() === pegId;
-        const matchTgl = !tgl || normalizeDateStr(r["Tanggal"]) === tgl;
-        return matchPeg && matchTgl;
-      });
-    }
 
-    function getFilteredLaporan() {
-      const pegId = document.getElementById("filterLaporanPeg").value;
-      const tgl = document.getElementById("filterLaporanTgl").value;
-      return state.laporan.filter((r) => {
+      return records.filter((r) => {
+        const dStr = normalizeDateStr(r.Tanggal);
+        const matchBulan = !bulan || dStr.startsWith(bulan);
         const matchPeg = !pegId || String(r["ID Pegawai"]).trim() === pegId;
-        const matchTgl = !tgl || normalizeDateStr(r["Tanggal"]) === tgl;
-        return matchPeg && matchTgl;
+        const matchTgl = !tgl || dStr === tgl;
+        return matchBulan && matchPeg && matchTgl;
       });
     }
 
@@ -738,22 +620,21 @@
 
     function updatePrintMeta() {
       const nowStr = new Date().toLocaleString("id-ID");
-      const prsPeg = getPegawaiNameById(document.getElementById("filterPresensiPeg").value);
-      const prsTgl = document.getElementById("filterPresensiTgl").value || "Semua Tanggal";
-      document.getElementById("printPresensiMeta").innerHTML =
-        `<strong>Pegawai:</strong> ${prsPeg} &nbsp;|&nbsp; <strong>Tanggal:</strong> ${prsTgl} &nbsp;|&nbsp; <strong>Jumlah Baris:</strong> ${getFilteredPresensi().length} &nbsp;|&nbsp; <strong>Dicetak:</strong> ${nowStr}`;
+      const bulanLabel = formatMonthLabel(document.getElementById("filterPresensiBulan").value);
+      const pegName = getPegawaiNameById(document.getElementById("filterPresensiPeg").value);
+      const tgl = document.getElementById("filterPresensiTgl").value || "Semua Tanggal di Bulan Ini";
+      const total = getFilteredRecords().length;
 
-      const lprPeg = getPegawaiNameById(document.getElementById("filterLaporanPeg").value);
-      const lprTgl = document.getElementById("filterLaporanTgl").value || "Semua Tanggal";
-      document.getElementById("printLaporanMeta").innerHTML =
-        `<strong>Pegawai:</strong> ${lprPeg} &nbsp;|&nbsp; <strong>Tanggal:</strong> ${lprTgl} &nbsp;|&nbsp; <strong>Jumlah Baris:</strong> ${getFilteredLaporan().length} &nbsp;|&nbsp; <strong>Dicetak:</strong> ${nowStr}`;
+      document.getElementById("printPresensiMeta").innerHTML =
+        `<strong>Bulan:</strong> ${bulanLabel} &nbsp;|&nbsp; <strong>Pegawai:</strong> ${pegName} &nbsp;|&nbsp; <strong>Tanggal:</strong> ${tgl} &nbsp;|&nbsp; <strong>Jumlah Baris:</strong> ${total} &nbsp;|&nbsp; <strong>Dicetak:</strong> ${nowStr}`;
     }
 
-    function renderPresensiTable() {
+    function renderTable() {
       const tbody = document.getElementById("presensiTableBody");
-      const list = getFilteredPresensi();
+      const list = getFilteredRecords();
+
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted);">Belum ada data presensi kehadiran & pulang.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted);">Belum ada data presensi pada filter yang dipilih.</td></tr>`;
       } else {
         tbody.innerHTML = list
           .slice()
@@ -761,14 +642,14 @@
           .map(
             (r) => `
             <tr>
-              <td>${normalizeDateStr(r["Tanggal"]) || "-"}</td>
-              <td>${r["Hari"] || "-"}</td>
-              <td>${r["Nama"] || "-"}</td>
+              <td>${normalizeDateStr(r.Tanggal) || "-"}</td>
+              <td>${r.Hari || "-"}</td>
+              <td>${r.Nama || "-"}</td>
               <td>${r["Jam Datang"] || "-"}</td>
               <td>${r["Jam Pulang"] || "-"}</td>
               <td>${r["Batas Pulang"] || "15:30"}</td>
-              <td>${r["Status"] || "Hadir"}</td>
-              <td>${r["Keterangan"] || "-"}</td>
+              <td>${r.Status || "Hadir"}</td>
+              <td>${r.Keterangan || "-"}</td>
             </tr>
           `
           )
@@ -778,116 +659,7 @@
       updatePrintMeta();
     }
 
-    function renderLaporanTable() {
-      const tbody = document.getElementById("laporanTableBody");
-      const list = getFilteredLaporan();
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted);">Belum ada laporan kerja harian.</td></tr>`;
-      } else {
-        tbody.innerHTML = list
-          .slice()
-          .reverse()
-          .map(
-            (r) => `
-            <tr>
-              <td>${normalizeDateStr(r["Tanggal"]) || "-"}</td>
-              <td>${r["Hari"] || "-"}</td>
-              <td>${r["Waktu Kirim"] || "-"}</td>
-              <td>${r["Nama"] || "-"}</td>
-              <td>${r["Email Tujuan"] || "-"}</td>
-              <td class="wrap-col">${r["Uraian Kerja Harian"] || "-"}</td>
-              <td class="wrap-col">${r["Output / Hasil Kerja"] || "-"}</td>
-              <td class="wrap-col">${r["Kendala / Catatan"] || "-"}</td>
-              <td>${r["Status"] || "Tercatat"}</td>
-            </tr>
-          `
-          )
-          .join("");
-      }
-      updatePrintMeta();
-    }
-
-    async function postToAppsScript(payload) {
-      if (!state.webAppUrl) {
-        setBadge(false);
-        return { ok: false, reason: "Web App URL belum diatur." };
-      }
-      const cleanUrl = state.webAppUrl.trim();
-      try {
-        await fetch(cleanUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        await new Promise((r) => setTimeout(r, 950));
-        const synced = await syncAll();
-        if (synced) return { ok: true };
-
-        const fallbackUrl = `${cleanUrl}${cleanUrl.includes("?") ? "&" : "?"}action=write&payload=${encodeURIComponent(JSON.stringify(payload))}`;
-        const fRes = await fetch(fallbackUrl);
-        const fJson = await fRes.json();
-        if (fJson.status === "success") {
-          await syncAll();
-          return { ok: true };
-        }
-        return { ok: false, reason: fJson.message || "Gagal menulis ke Google Sheets." };
-      } catch (err) {
-        setBadge(false);
-        return { ok: false, reason: "Gagal terhubung ke Web App Google Apps Script." };
-      }
-    }
-
-    async function syncAll() {
-      if (!state.webAppUrl) {
-        setBadge(false);
-        return false;
-      }
-      try {
-        const res = await fetch(`${state.webAppUrl.trim()}?t=${Date.now()}`);
-        const data = await res.json();
-        if (data && data.status === "success") {
-          if (Array.isArray(data.presensi)) {
-            const serverRows = data.presensi.map((r) => ({
-              ...r,
-              Tanggal: normalizeDateStr(r["Tanggal"])
-            }));
-            const serverIds = new Set(serverRows.map((r) => String(r["ID Presensi"] || "")));
-            const localOnly = state.presensi.filter(
-              (r) =>
-                !serverIds.has(String(r["ID Presensi"] || "")) &&
-                normalizeDateStr(r["Tanggal"]) === todayISO()
-            );
-            state.presensi = [...serverRows, ...localOnly];
-          }
-          if (Array.isArray(data.laporan)) {
-            const serverLap = data.laporan.map((r) => ({
-              ...r,
-              Tanggal: normalizeDateStr(r["Tanggal"])
-            }));
-            const serverLapIds = new Set(serverLap.map((r) => String(r["ID Laporan"] || "")));
-            const localLapOnly = state.laporan.filter(
-              (r) =>
-                !serverLapIds.has(String(r["ID Laporan"] || "")) &&
-                normalizeDateStr(r["Tanggal"]) === todayISO()
-            );
-            state.laporan = [...serverLap, ...localLapOnly];
-          }
-          saveLocal();
-          renderPresensiTable();
-          renderLaporanTable();
-          setBadge(true);
-          return true;
-        }
-        setBadge(false);
-        return false;
-      } catch (e) {
-        setBadge(false);
-        return false;
-      }
-    }
-
-    document.getElementById("btnPresensiDatang").addEventListener("click", async () => {
+    document.getElementById("btnPresensiDatang").addEventListener("click", () => {
       const peg = getSelectedPegawai();
       const info = getDayInfo();
       const tanggal = todayISO();
@@ -900,254 +672,196 @@
         finalStatus = "Hadir (Terlambat > 07:00)";
       }
 
-      const row = {
-        "ID Presensi": "PRS-" + Date.now(),
-        "Tanggal": tanggal,
-        "Hari": info.dayName,
+      records.push({
+        Tanggal: tanggal,
+        Hari: info.dayName,
         "ID Pegawai": peg.ID,
-        "Nama": peg.Nama,
+        Nama: peg.Nama,
         "Jam Datang": jam,
         "Jam Pulang": "-",
         "Batas Pulang": info.batasPulang,
-        "Status": finalStatus,
-        "Keterangan": ket
-      };
-
-      state.presensi.push(row);
-      saveLocal();
-      renderPresensiTable();
-
-      const res = await postToAppsScript({
-        action: "presensiDatang",
-        id: row["ID Presensi"],
-        tanggal: row["Tanggal"],
-        hari: row["Hari"],
-        pegawaiId: row["ID Pegawai"],
-        nama: row["Nama"],
-        jamDatang: row["Jam Datang"],
-        jamPulang: row["Jam Pulang"],
-        batasPulang: row["Batas Pulang"],
-        status: row["Status"],
-        keterangan: row["Keterangan"]
+        Status: finalStatus,
+        Keterangan: ket
       });
 
+      saveRecords();
+      renderTable();
       document.getElementById("ketPresensi").value = "";
-      showAlert(
-        "presensiAlert",
-        res.ok
-          ? `Presensi datang ${peg.Nama} (${jam}) tersimpan ke Google Sheets.`
-          : `Tersimpan lokal: ${res.reason}`,
-        res.ok ? "ok" : "warn"
-      );
+      showAlert(`Presensi datang ${peg.Nama} tercatat pukul ${jam} WIB (${tanggal}).`, "ok");
     });
 
-    document.getElementById("btnPresensiPulang").addEventListener("click", async () => {
+    document.getElementById("btnPresensiPulang").addEventListener("click", () => {
       const peg = getSelectedPegawai();
       const info = getDayInfo();
       const tanggal = todayISO();
       const jam = timeNow();
 
       let target = null;
-      for (let i = state.presensi.length - 1; i >= 0; i--) {
+      for (let i = records.length - 1; i >= 0; i--) {
         if (
-          normalizeDateStr(state.presensi[i]["Tanggal"]) === tanggal &&
-          String(state.presensi[i]["ID Pegawai"]).trim() === String(peg.ID).trim()
+          normalizeDateStr(records[i].Tanggal) === tanggal &&
+          String(records[i]["ID Pegawai"]).trim() === String(peg.ID).trim()
         ) {
-          target = state.presensi[i];
+          target = records[i];
           break;
         }
       }
 
       if (!target) {
-        showAlert("presensiAlert", `Belum ada presensi datang untuk ${peg.Nama} hari ini.`, "err");
+        showAlert(`Belum ada presensi datang untuk ${peg.Nama} hari ini.`, "err");
         return;
       }
 
       const batas = target["Batas Pulang"] || info.batasPulang;
       target["Jam Pulang"] = jam;
-      if (String(target["Status"] || "").startsWith("Hadir") && jam.slice(0, 5) < batas) {
-        target["Status"] = `${target["Status"]} / Pulang < ${batas}`;
+      if (String(target.Status || "").startsWith("Hadir") && jam.slice(0, 5) < batas) {
+        target.Status = `${target.Status} / Pulang < ${batas}`;
       }
 
-      saveLocal();
-      renderPresensiTable();
-
-      const res = await postToAppsScript({
-        action: "presensiPulang",
-        tanggal,
-        pegawaiId: peg.ID,
-        jamPulang: jam,
-        status: target["Status"]
-      });
-
-      showAlert(
-        "presensiAlert",
-        res.ok
-          ? `Presensi pulang ${peg.Nama} (${jam}) diperbarui di Google Sheets.`
-          : `Diperbarui lokal: ${res.reason}`,
-        res.ok ? "ok" : "warn"
-      );
+      saveRecords();
+      renderTable();
+      showAlert(`Presensi pulang ${peg.Nama} tercatat pukul ${jam} WIB (${tanggal}).`, "ok");
     });
 
-    document.getElementById("laporanForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const peg = getSelectedPegawai();
-      const info = getDayInfo();
-      const emailTujuan = document.getElementById("emailTujuanInput").value.trim();
-      const emailCc = document.getElementById("emailCcInput").value.trim();
-      const uraian = document.getElementById("uraianKerja").value.trim();
-      const output = document.getElementById("outputKerja").value.trim() || "-";
-      const kendala = document.getElementById("kendalaKerja").value.trim() || "-";
-
-      if (!emailTujuan || !uraian) return;
-
-      state.emailTujuan = emailTujuan;
-      state.emailCc = emailCc;
-      saveLocal();
-      refreshEmailSummary();
-
-      const tanggal = todayISO();
-      const waktu = timeNow();
-      const id = "LAP-" + Date.now();
-
-      const newRow = {
-        "ID Laporan": id,
-        "Tanggal": tanggal,
-        "Hari": info.dayName,
-        "Waktu Kirim": waktu,
-        "ID Pegawai": peg.ID,
-        "Nama": peg.Nama,
-        "Email Tujuan": emailTujuan,
-        "Email CC": emailCc,
-        "Uraian Kerja Harian": uraian,
-        "Output / Hasil Kerja": output,
-        "Kendala / Catatan": kendala,
-        "Status": state.webAppUrl ? "Terkirim Email" : "Lokal"
+    /* Backup Unduh JSON */
+    document.getElementById("btnBackupJson").addEventListener("click", () => {
+      const backupPayload = {
+        satuanKerja: "MTsN 7 Tasikmalaya",
+        instansi: "Kementerian Agama Republik Indonesia",
+        jenisData: "Presensi Bulanan Kehadiran & Pulang Tenaga Kontrak",
+        exportedAt: new Date().toISOString(),
+        totalRecords: records.length,
+        records: records
       };
-
-      state.laporan.push(newRow);
-      saveLocal();
-      renderLaporanTable();
-
-      const res = await postToAppsScript({
-        action: "kirimLaporanHarian",
-        id,
-        tanggal,
-        hari: info.dayName,
-        waktu,
-        pegawaiId: peg.ID,
-        nama: peg.Nama,
-        emailTujuan,
-        emailCc,
-        uraian,
-        output,
-        kendala,
-        status: "Terkirim Email"
-      });
-
-      if (res.ok) {
-        document.getElementById("uraianKerja").value = "";
-        document.getElementById("outputKerja").value = "";
-        document.getElementById("kendalaKerja").value = "";
-        showAlert("laporanAlert", `Laporan ${peg.Nama} (${tanggal}) tersimpan & dikirim ke email ${emailTujuan}.`, "ok");
-      } else {
-        showAlert("laporanAlert", `Tersimpan lokal: ${res.reason}`, "warn");
-      }
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-presensi-mtsn7-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showAlert(`Backup JSON (${records.length} data) berhasil diunduh.`, "ok");
     });
 
-    function printCard(cardId) {
-      updatePrintMeta();
-      const prsCard = document.getElementById("presensiCard");
-      const lprCard = document.getElementById("laporanCard");
-      if (cardId === "presensiCard") {
-        prsCard.classList.remove("print-section-hidden");
-        lprCard.classList.add("print-section-hidden");
+    /* Import / Restore JSON */
+    const fileInput = document.getElementById("importJsonFileInput");
+    const restoreModal = document.getElementById("restoreModal");
+
+    document.getElementById("btnOpenImportJson").addEventListener("click", () => {
+      fileInput.value = "";
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(String(ev.target.result || "{}"));
+          const rawList = Array.isArray(parsed)
+            ? parsed
+            : Array.isArray(parsed.records)
+              ? parsed.records
+              : null;
+
+          if (!rawList) {
+            showAlert("Format berkas JSON tidak dikenali sebagai data presensi MTsN 7 Tasikmalaya.", "err");
+            return;
+          }
+
+          pendingImportRows = rawList
+            .filter((r) => r && (r.Tanggal || r["ID Pegawai"] || r.Nama))
+            .map((r) => ({
+              Tanggal: normalizeDateStr(r.Tanggal),
+              Hari: String(r.Hari || ""),
+              "ID Pegawai": String(r["ID Pegawai"] || "").trim(),
+              Nama: String(r.Nama || "").trim(),
+              "Jam Datang": String(r["Jam Datang"] || "-"),
+              "Jam Pulang": String(r["Jam Pulang"] || "-"),
+              "Batas Pulang": String(r["Batas Pulang"] || "15:30"),
+              Status: String(r.Status || "Hadir"),
+              Keterangan: String(r.Keterangan || "-")
+            }));
+
+          if (!pendingImportRows.length) {
+            showAlert("Berkas JSON tidak berisi catatan presensi yang valid.", "warn");
+            return;
+          }
+
+          document.getElementById("restoreSummaryText").textContent =
+            `Ditemukan ${pendingImportRows.length} baris presensi dari berkas "${file.name}". Pilih metode pemulihan:`;
+          restoreModal.classList.add("open");
+        } catch (err) {
+          showAlert("Gagal membaca berkas JSON. Pastikan isi berkas berupa JSON valid.", "err");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("btnCancelRestore").addEventListener("click", () => {
+      pendingImportRows = [];
+      restoreModal.classList.remove("open");
+    });
+
+    document.getElementById("btnConfirmRestore").addEventListener("click", () => {
+      const mode = document.getElementById("restoreModeSelect").value;
+      if (mode === "replace") {
+        records = [...pendingImportRows];
       } else {
-        lprCard.classList.remove("print-section-hidden");
-        prsCard.classList.add("print-section-hidden");
+        const signatureOf = (r) =>
+          `${normalizeDateStr(r.Tanggal)}|${String(r["ID Pegawai"] || "").trim()}|${String(r["Jam Datang"] || "").trim()}`;
+        const existingKeys = new Set(records.map(signatureOf));
+        const added = pendingImportRows.filter((r) => !existingKeys.has(signatureOf(r)));
+        records = [...records, ...added];
       }
+
+      saveRecords();
+      renderTable();
+      pendingImportRows = [];
+      restoreModal.classList.remove("open");
+      showAlert(`Restore JSON berhasil diterapkan (${records.length} total data tersimpan).`, "ok");
+    });
+
+    document.getElementById("btnPrintPresensi").addEventListener("click", () => {
+      updatePrintMeta();
       window.print();
-      setTimeout(() => {
-        prsCard.classList.remove("print-section-hidden");
-        lprCard.classList.remove("print-section-hidden");
-      }, 400);
-    }
+    });
 
-    document.getElementById("btnPrintPresensi").addEventListener("click", () => printCard("presensiCard"));
-    document.getElementById("btnPrintLaporan").addEventListener("click", () => printCard("laporanCard"));
-
-    function downloadCsv(headers, rows, filename) {
+    document.getElementById("btnExportPresensiCsv").addEventListener("click", () => {
+      const bulanTag = document.getElementById("filterPresensiBulan").value || currentMonthStr();
+      const headers = ["Tanggal", "Hari", "ID Pegawai", "Nama", "Jam Datang", "Jam Pulang", "Batas Pulang", "Status", "Keterangan"];
       const lines = [headers.join(",")];
-      rows.forEach((r) => lines.push(headers.map((h) => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(",")));
+      getFilteredRecords().forEach((r) => {
+        lines.push(headers.map((h) => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","));
+      });
       const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = filename;
+      a.download = `presensi-mtsn7-${bulanTag}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-    }
-
-    document.getElementById("btnExportPresensiCsv").addEventListener("click", () => {
-      downloadCsv(
-        ["Tanggal", "Hari", "ID Pegawai", "Nama", "Jam Datang", "Jam Pulang", "Batas Pulang", "Status", "Keterangan"],
-        getFilteredPresensi(),
-        `presensi-tenaga-kontrak-mtsn7-${todayISO()}.csv`
-      );
-    });
-
-    document.getElementById("btnExportLaporanCsv").addEventListener("click", () => {
-      downloadCsv(
-        ["Tanggal", "Hari", "Waktu Kirim", "ID Pegawai", "Nama", "Email Tujuan", "Uraian Kerja Harian", "Output / Hasil Kerja", "Kendala / Catatan", "Status"],
-        getFilteredLaporan(),
-        `laporan-kerja-tenaga-kontrak-mtsn7-${todayISO()}.csv`
-      );
     });
 
     document.getElementById("pegawaiSelect").addEventListener("change", updateTodayBoxes);
-    document.getElementById("filterPresensiPeg").addEventListener("change", renderPresensiTable);
-    document.getElementById("filterPresensiTgl").addEventListener("change", renderPresensiTable);
+    document.getElementById("filterPresensiBulan").addEventListener("change", renderTable);
+    document.getElementById("filterPresensiPeg").addEventListener("change", renderTable);
+    document.getElementById("filterPresensiTgl").addEventListener("change", renderTable);
     document.getElementById("btnResetPresensi").addEventListener("click", () => {
+      document.getElementById("filterPresensiBulan").value = currentMonthStr();
       document.getElementById("filterPresensiPeg").value = "";
       document.getElementById("filterPresensiTgl").value = "";
-      renderPresensiTable();
-    });
-
-    document.getElementById("filterLaporanPeg").addEventListener("change", renderLaporanTable);
-    document.getElementById("filterLaporanTgl").addEventListener("change", renderLaporanTable);
-    document.getElementById("btnResetLaporan").addEventListener("click", () => {
-      document.getElementById("filterLaporanPeg").value = "";
-      document.getElementById("filterLaporanTgl").value = "";
-      renderLaporanTable();
-    });
-
-    const modal = document.getElementById("settingsModal");
-    document.getElementById("btnOpenSettings").addEventListener("click", () => {
-      document.getElementById("webAppUrlInput").value = state.webAppUrl;
-      modal.classList.add("open");
-    });
-    document.getElementById("btnCloseSettings").addEventListener("click", () => modal.classList.remove("open"));
-    document.getElementById("btnSaveSettings").addEventListener("click", async () => {
-      state.webAppUrl = document.getElementById("webAppUrlInput").value.trim();
-      localStorage.setItem(KEY_URL, state.webAppUrl);
-      modal.classList.remove("open");
-      const ok = await syncAll();
-      showAlert("laporanAlert", ok ? "Terhubung ke Google Sheets & email!" : "URL disimpan, periksa Web App URL.", ok ? "ok" : "warn");
+      renderTable();
     });
 
     populateSelects();
-    document.getElementById("emailTujuanInput").value = state.emailTujuan;
-    document.getElementById("emailCcInput").value = state.emailCc;
-    document.getElementById("emailTujuanInput").addEventListener("input", refreshEmailSummary);
-    document.getElementById("btnSync").addEventListener("click", syncAll);
-
+    document.getElementById("filterPresensiBulan").value = currentMonthStr();
     updateClock();
     setInterval(updateClock, 1000);
-    refreshEmailSummary();
     updateTodayBoxes();
-    renderPresensiTable();
-    renderLaporanTable();
-    syncAll();
+    renderTable();
   </script>
 </body>
 </html>
