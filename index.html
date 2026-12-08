@@ -144,7 +144,6 @@
       align-items: center;
       gap: 10px;
     }
-    .clock-time { font-size: 1.28rem; font-weight: 800; color: var(--primary-dark); }
     .clock-date { font-size: 0.79rem; color: var(--muted); }
 
     .today-grid {
@@ -556,11 +555,11 @@
       { ID: "TK-006", Nama: "Jaenudin" }
     ];
 
-    const KEY_URL = "mtsn7_presensi_laporan_url_v1";
-    const KEY_TO = "mtsn7_presensi_laporan_to_v1";
-    const KEY_CC = "mtsn7_presensi_laporan_cc_v1";
-    const KEY_PRESENSI = "mtsn7_presensi_laporan_prs_v1";
-    const KEY_LAPORAN = "mtsn7_presensi_laporan_lpr_v1";
+    const KEY_URL = "mtsn7_presensi_laporan_url_v2";
+    const KEY_TO = "mtsn7_presensi_laporan_to_v2";
+    const KEY_CC = "mtsn7_presensi_laporan_cc_v2";
+    const KEY_PRESENSI = "mtsn7_presensi_laporan_prs_v2";
+    const KEY_LAPORAN = "mtsn7_presensi_laporan_lpr_v2";
 
     let state = {
       webAppUrl: localStorage.getItem(KEY_URL) || "",
@@ -576,6 +575,17 @@
       localStorage.setItem(KEY_CC, state.emailCc);
       localStorage.setItem(KEY_PRESENSI, JSON.stringify(state.presensi));
       localStorage.setItem(KEY_LAPORAN, JSON.stringify(state.laporan));
+    }
+
+    function normalizeDateStr(val) {
+      if (!val) return "";
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const parsed = new Date(str);
+      if (!Number.isNaN(parsed.getTime())) {
+        return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
+      }
+      return str.slice(0, 10);
     }
 
     function todayISO() {
@@ -633,6 +643,8 @@
     function updateTodayBoxes() {
       const peg = getSelectedPegawai();
       const info = getDayInfo();
+      const todayStr = todayISO();
+
       document.getElementById("activePegawaiNamePresensi").textContent = peg.Nama;
       document.getElementById("scheduleInfo").textContent = info.isWorkday
         ? `Datang maks. 07:00 WIB • Pulang ${info.batasPulang} WIB`
@@ -644,7 +656,11 @@
 
       const rec = [...state.presensi]
         .reverse()
-        .find((r) => String(r["Tanggal"]) === todayISO() && String(r["ID Pegawai"]) === String(peg.ID));
+        .find(
+          (r) =>
+            normalizeDateStr(r["Tanggal"]) === todayStr &&
+            String(r["ID Pegawai"]).trim() === String(peg.ID).trim()
+        );
 
       const datangVal = document.getElementById("todayDatangVal");
       const datangSub = document.getElementById("todayDatangSub");
@@ -698,8 +714,8 @@
       const pegId = document.getElementById("filterPresensiPeg").value;
       const tgl = document.getElementById("filterPresensiTgl").value;
       return state.presensi.filter((r) => {
-        const matchPeg = !pegId || String(r["ID Pegawai"]) === pegId;
-        const matchTgl = !tgl || String(r["Tanggal"]) === tgl;
+        const matchPeg = !pegId || String(r["ID Pegawai"]).trim() === pegId;
+        const matchTgl = !tgl || normalizeDateStr(r["Tanggal"]) === tgl;
         return matchPeg && matchTgl;
       });
     }
@@ -708,8 +724,8 @@
       const pegId = document.getElementById("filterLaporanPeg").value;
       const tgl = document.getElementById("filterLaporanTgl").value;
       return state.laporan.filter((r) => {
-        const matchPeg = !pegId || String(r["ID Pegawai"]) === pegId;
-        const matchTgl = !tgl || String(r["Tanggal"]) === tgl;
+        const matchPeg = !pegId || String(r["ID Pegawai"]).trim() === pegId;
+        const matchTgl = !tgl || normalizeDateStr(r["Tanggal"]) === tgl;
         return matchPeg && matchTgl;
       });
     }
@@ -745,7 +761,7 @@
           .map(
             (r) => `
             <tr>
-              <td>${r["Tanggal"] || "-"}</td>
+              <td>${normalizeDateStr(r["Tanggal"]) || "-"}</td>
               <td>${r["Hari"] || "-"}</td>
               <td>${r["Nama"] || "-"}</td>
               <td>${r["Jam Datang"] || "-"}</td>
@@ -774,7 +790,7 @@
           .map(
             (r) => `
             <tr>
-              <td>${r["Tanggal"] || "-"}</td>
+              <td>${normalizeDateStr(r["Tanggal"]) || "-"}</td>
               <td>${r["Hari"] || "-"}</td>
               <td>${r["Waktu Kirim"] || "-"}</td>
               <td>${r["Nama"] || "-"}</td>
@@ -831,8 +847,32 @@
         const res = await fetch(`${state.webAppUrl.trim()}?t=${Date.now()}`);
         const data = await res.json();
         if (data && data.status === "success") {
-          if (Array.isArray(data.presensi)) state.presensi = data.presensi;
-          if (Array.isArray(data.laporan)) state.laporan = data.laporan;
+          if (Array.isArray(data.presensi)) {
+            const serverRows = data.presensi.map((r) => ({
+              ...r,
+              Tanggal: normalizeDateStr(r["Tanggal"])
+            }));
+            const serverIds = new Set(serverRows.map((r) => String(r["ID Presensi"] || "")));
+            const localOnly = state.presensi.filter(
+              (r) =>
+                !serverIds.has(String(r["ID Presensi"] || "")) &&
+                normalizeDateStr(r["Tanggal"]) === todayISO()
+            );
+            state.presensi = [...serverRows, ...localOnly];
+          }
+          if (Array.isArray(data.laporan)) {
+            const serverLap = data.laporan.map((r) => ({
+              ...r,
+              Tanggal: normalizeDateStr(r["Tanggal"])
+            }));
+            const serverLapIds = new Set(serverLap.map((r) => String(r["ID Laporan"] || "")));
+            const localLapOnly = state.laporan.filter(
+              (r) =>
+                !serverLapIds.has(String(r["ID Laporan"] || "")) &&
+                normalizeDateStr(r["Tanggal"]) === todayISO()
+            );
+            state.laporan = [...serverLap, ...localLapOnly];
+          }
           saveLocal();
           renderPresensiTable();
           renderLaporanTable();
@@ -909,7 +949,10 @@
 
       let target = null;
       for (let i = state.presensi.length - 1; i >= 0; i--) {
-        if (String(state.presensi[i]["Tanggal"]) === tanggal && String(state.presensi[i]["ID Pegawai"]) === String(peg.ID)) {
+        if (
+          normalizeDateStr(state.presensi[i]["Tanggal"]) === tanggal &&
+          String(state.presensi[i]["ID Pegawai"]).trim() === String(peg.ID).trim()
+        ) {
           target = state.presensi[i];
           break;
         }
